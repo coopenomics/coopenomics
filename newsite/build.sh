@@ -90,7 +90,12 @@ python3 "$NEWSITE/fix-links.py" "$B/docs"
 # ── слой «Платформа» ───────────────────────────────────────────────────────
 P="$BUILD/parts/platform"
 NEW="$MONODOCS/docs/new"
-cp "$NEWSITE/parts/platform/mkdocs.yml" "$P/mkdocs.yml"
+if [ -f "$MONODOCS/nav/platform.yml" ]; then
+  cp "$MONODOCS/nav/platform.yml" "$P/mkdocs.yml"
+  echo "  ⓘ меню «Платформа» взято из mono/components/docs/nav/platform.yml"
+else
+  cp "$NEWSITE/parts/platform/mkdocs.yml" "$P/mkdocs.yml"
+fi
 cp "$NEWSITE/parts/platform/index.md"   "$P/docs/index.md"
 for d in accounts auth blockchain buh cashier chairman chatcoop connection contracts council \
          expenses factory installation meet navigator participant registration resources signature; do
@@ -99,7 +104,12 @@ done
 
 # ── слой «Приложения» ──────────────────────────────────────────────────────
 A="$BUILD/parts/apps"
-cp "$NEWSITE/parts/apps/mkdocs.yml" "$A/mkdocs.yml"
+if [ -f "$MONODOCS/nav/apps.yml" ]; then
+  cp "$MONODOCS/nav/apps.yml" "$A/mkdocs.yml"
+  echo "  ⓘ меню «Приложения» взято из mono/components/docs/nav/apps.yml"
+else
+  cp "$NEWSITE/parts/apps/mkdocs.yml" "$A/mkdocs.yml"
+fi
 cp "$NEWSITE/parts/apps/index.md"   "$A/docs/index.md"
 for d in marketplace blagorost edubridge ku robot; do
   [ -d "$NEW/$d" ] && cp -r "$NEW/$d" "$A/docs/" || echo "  ⚠ нет приложения $d"
