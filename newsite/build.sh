@@ -38,6 +38,8 @@ cp -r "$NEWSITE/hooks" "$BUILD/hooks"
 
 # макросы SDK/GraphQL живут в mono и работают на весь сайт
 cp "$MONODOCS/main.py" "$BUILD/main.py"
+# снимки GraphQL-схем приложений каталога для макроса app_operation
+[ -d "$MONODOCS/app-schemas" ] && cp -r "$MONODOCS/app-schemas" "$BUILD/app-schemas"
 
 # наследуем прежние стили и счётчик обоих сайтов
 cp "$MONODOCS/docs/css/extra.css" "$BUILD/docs/css/extra.css" 2>/dev/null || true
