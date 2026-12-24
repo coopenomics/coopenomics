@@ -258,6 +258,16 @@ jobs:
             echo "⚠ check_schema_ratchet.py ещё не в ветке mono — храповик схемы пропущен"
           fi
 
+      - name: Check golden documentation assets
+        run: |
+          cd mono-repo
+          if [ -f components/docs-harness/bin/golden.mjs ]; then
+            set -o pipefail
+            node components/docs-harness/bin/golden.mjs --check | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "⚠ docs-harness/bin/golden.mjs ещё не в ветке mono — проверка голден-кадров пропущена"
+          fi
+
       - name: Generate node API documentation
         run: |
           for api in chain db_size net trace_api producer; do
