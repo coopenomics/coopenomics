@@ -111,7 +111,7 @@ else
   cp "$NEWSITE/parts/apps/mkdocs.yml" "$A/mkdocs.yml"
 fi
 cp "$NEWSITE/parts/apps/index.md"   "$A/docs/index.md"
-for d in marketplace blagorost edubridge ku robot; do
+for d in marketplace blagorost edubridge ku robot dadata; do
   [ -d "$NEW/$d" ] && cp -r "$NEW/$d" "$A/docs/" || echo "  ⚠ нет приложения $d"
 done
 
