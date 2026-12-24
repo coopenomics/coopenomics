@@ -56,6 +56,16 @@ hide:
 
     [:octicons-arrow-right-24: Открыть](/graphql/)
 
+-   :material-console:{ .lg .middle } &nbsp; **Песочница GraphQL**
+
+    ---
+
+    GraphiQL для сборки и выполнения запросов: testnet или свой сервер.
+    Схема загружается интроспекцией выбранной конечной точки, фолбек — общий
+    снимок схемы из документации.
+
+    [:octicons-arrow-right-24: Открыть](/graphql/sandbox/)
+
 -   :material-server-network:{ .lg .middle } &nbsp; **API узла**
 
     ---

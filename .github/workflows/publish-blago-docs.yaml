@@ -208,13 +208,22 @@ jobs:
                          -r tsconfig-paths/register \
                          scripts/generate-schema.ts )
 
-      - name: Generate GraphQL reference (SpectaQL)
+      - name: Generate combined GraphQL schema
         run: |
           cd mono-repo
           if [ -f components/controller/schema.gql ]; then
+            node components/docs/build_combined_schema.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "⚠ schema.gql не собралась — объединённая схема не построена"
+          fi
+
+      - name: Generate GraphQL reference (SpectaQL)
+        run: |
+          cd mono-repo
+          if [ -f components/controller/schema.combined.gql ]; then
             pnpm --filter @coopenomics/controller run docs
           else
-            echo "⚠ schema.gql не собралась — GraphQL-справочник остаётся прежним из репозитория"
+            echo "⚠ schema.combined.gql не собралась — GraphQL-справочник остаётся прежним из репозитория"
           fi
 
       - name: Generate SDK documentation
@@ -236,6 +245,17 @@ jobs:
             python3 components/docs/check_docs_refs.py | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "⚠ check_docs_refs.py ещё не в ветке mono — проверка ссылок пропущена"
+          fi
+
+      - name: Check schema ratchet
+        run: |
+          cd mono-repo
+          if [ -f components/docs/check_schema_ratchet.py ]; then
+            python3 -m unittest discover -s components/docs/tests -p 'test_*.py'
+            set -o pipefail
+            python3 components/docs/check_schema_ratchet.py | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "⚠ check_schema_ratchet.py ещё не в ветке mono — храповик схемы пропущен"
           fi
 
       - name: Generate node API documentation
