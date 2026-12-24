@@ -208,6 +208,15 @@ jobs:
                          -r tsconfig-paths/register \
                          scripts/generate-schema.ts )
 
+      - name: Generate GraphQL reference (SpectaQL)
+        run: |
+          cd mono-repo
+          if [ -f components/controller/schema.gql ]; then
+            pnpm --filter @coopenomics/controller run docs
+          else
+            echo "⚠ schema.gql не собралась — GraphQL-справочник остаётся прежним из репозитория"
+          fi
+
       - name: Generate SDK documentation
         run: |
           cd mono-repo
