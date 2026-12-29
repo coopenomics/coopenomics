@@ -74,7 +74,7 @@ jobs:
           # По расписанию превью собирается, только если ветка mono сдвинулась:
           # коммит, из которого собрано превью, записан в сообщении preview-pages.
           if [ "$EVENT" = schedule ] && [ "$target" = preview ]; then
-            head=$(git ls-remote https://git.coopenomics.world/C9S/mono.git "refs/heads/$ref" | cut -f1)
+            head=$(git ls-remote https://github.com/coopenomics/mono.git "refs/heads/$ref" | cut -f1)
             built=$(git ls-remote https://git.coopenomics.world/C9S/coopenomics.git refs/heads/preview-pages | cut -f1)
             if [ -z "$head" ]; then
               run=false
@@ -112,23 +112,28 @@ jobs:
 
       - name: Clone mono
         run: |
-          git clone https://git.coopenomics.world/C9S/mono.git mono-repo
-          cd mono-repo
+          MONO_URL="https://github.com/coopenomics/mono.git"
           REF="$MONO_REF"
           # auto: публикуем прод-срез, как только документация туда доедет.
           # Признак — каталог стола администратора: он появился при пересборке
           # раздела по четырём столам, а в старой структуре его нет. Пока main
           # держит документацию снятого UI, берём staging-срез.
           if [ "$REF" = "auto" ]; then
-            if git cat-file -e origin/main:components/docs/docs/new/marketplace/admin 2>/dev/null; then
+            git clone --depth 1 --branch main "$MONO_URL" mono-repo
+            cd mono-repo
+            if [ -d components/docs/docs/new/marketplace/admin ]; then
               REF=main
             else
               REF=testnet
               echo "⚠ в main ещё старая структура документации — публикуем testnet"
+              git fetch --depth 1 origin testnet
+              git checkout FETCH_HEAD
             fi
+          else
+            git clone --depth 1 --branch "$REF" "$MONO_URL" mono-repo
+            cd mono-repo
           fi
           echo "ветка документации: $REF"
-          git checkout "$REF"
           echo "MONO_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Set up Node.js
